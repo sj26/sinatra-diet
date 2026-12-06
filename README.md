@@ -1,14 +1,12 @@
 # Sinatra Diet
 
-*Warning:* This is stuff I'm playing with, definitely not ready for anything production.
+Sinatra Diet was an experiment in asynchronous HTTP responses and WebSockets
+for [Sinatra][sinatra] apps running on [Thin][thin]. It used Thin's asynchronous
+response support directly and [Skinny][skinny] for WebSockets.
 
-[Sinatra][sinatra] on a Diet gets [Thin][thin] and [Skinny][skinny], asynchronously
-
-Sometimes Sinatra can get a bit fat--he's squeezing through the doorway, gets stuck, and nobody else can get through for a while. It's time to go on a diet to get [Thin][thin] and [Skinny][skinny].
-
-One of Thin's greatest strength is asynchronous responses. This adds two ways to do so from within Sinatra: plain asynchronous responses and WebSockets (via [Skinny][skinny]).
-
-This is actually two Sinatra extensions:
+This project is retired and no longer maintained. The examples below are kept
+for historical reference. [MailCatcher][mailcatcher] does not depend on Sinatra
+Diet; it uses [faye-websocket][faye-websocket] with Thin.
 
 ## Sinatra::Async
 
@@ -47,12 +45,13 @@ You can also use a long-running operation which will call #async\_respond explic
 
 ## Sinatra::WebSocket
 
-Build websockets simply and easily using a Sinatra-inspired DSL:
+The extension provided a Sinatra-style DSL for WebSocket routes. For example,
+from the [echo demo](examples/echo.ru):
 
-    register Sinatra::Async
-    
-    websocket do |client, message|
-      client.send "You said: #{message}"
+    register Sinatra::WebSocket
+
+    websocket '/echo' do |connection, message|
+      connection.send_message "You said: #{message}"
     end
 
 They catch GET websocket requests only, by default. You can also mount them on a path and give them explicit options:
@@ -79,23 +78,14 @@ Don't forget that the websocket client connection has a copy of the request's en
 
 *Be aware:* Long-running requests will keep a whole copy of your Sinatra app around until you complete them. Be careful to close every request and websocket you handle asynchronously or you'll find yourself in memory leak city.
 
-This stuff only works on Thin. Patches for other EventMachine-based servers are welcome. Other wild and exotic servers are also considered, if you're brave! I'm looking at [ControlTower][controltower], mainly.
-
-## TODO
-
- * Lightweight WebSocket channels.
- * ???
- * Profit
+The extensions were written for Thin.
 
 ## Copyright
 
-Copyright (c) 2010 Samuel Cochran. See LICENSE for details.
+Copyright (c) 2010 Samuel Cochran. See [LICENSE](LICENSE) for details.
 
-## P.S.
-
-Do I get points for taking a metaphor too far?
-
-  [controltower]: http://github.com/MacRuby/ControlTower
-  [skinny]: http://github.com/sj26/skinny
-  [sinatra]: http://github.com/sinatra/sinatra
-  [thin]: http://github.com/macournoyer/thin
+  [skinny]: https://github.com/sj26/skinny
+  [sinatra]: https://github.com/sinatra/sinatra
+  [thin]: https://github.com/macournoyer/thin
+  [mailcatcher]: https://github.com/sj26/mailcatcher
+  [faye-websocket]: https://github.com/faye/faye-websocket-ruby
